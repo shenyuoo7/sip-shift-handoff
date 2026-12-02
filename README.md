@@ -1,23 +1,26 @@
 # 企业内线通话回放与值班交接系统
 
-Linphone Desktop 提供账户、呼叫控制和通话界面。值班交接扩展读取离线通话事件，恢复待回拨和待转接清单。
+下一班接手时，需要知道哪些来电还要回拨、哪些转接尚未完成。交接程序按记录编号重放通话日志，列出对端 SIP 地址和待办动作。追加回拨确认后，再次运行即可得到更新后的清单。
 
-## 系统源码
+## 从通话日志恢复交接清单
 
-系统采用 [linphone-desktop](https://github.com/BelledonneCommunications/linphone-desktop/tree/2dc654d2eff6a261d4081764537ba428e1e5c36f) 的源码快照，点击下列目录或文件即可查看实现。
+运行环境为 Linux、支持 C++17 的 g++ 和 Python 3。
 
-- [桌面客户端入口](Linphone/main.cpp)
-- [终端核心](Linphone/core)
-- [通话与账户模型](Linphone/model)
-- [用户界面](Linphone/view)
+```sh
+cd project-extensions/sip-shift-handoff
+g++ -std=c++17 -Wall -Wextra -Werror handover.cpp -o handover
+./handover shift.tsv
+python3 test.py
+```
 
-[原工程构建与运行说明](README.upstream.md)
+用 Python 启动独立进程重放合成日志，得到 1 条待转接和 2 条待回拨记录。追加一条回拨确认后重启，已回拨来电退出清单，其余两项继续保留。
 
-## 本仓库扩展
+## 实现与文档
 
-**[查看核心源码 · `handover.cpp`](project-extensions/sip-shift-handoff/handover.cpp)**
+- [查看核心源码 · handover.cpp](project-extensions/sip-shift-handoff/handover.cpp)
+- [桌面客户端入口](Linphone/main.cpp) · [终端核心](Linphone/core) · [通话与账户模型](Linphone/model) · [用户界面](Linphone/view)
+- [接口、输入格式与示例](project-extensions/sip-shift-handoff/IMPLEMENTATION.md)
 
-[扩展说明、输入样例及运行步骤](project-extensions/sip-shift-handoff/README.md)。运行其中命令前，将当前目录切换到 `project-extensions/sip-shift-handoff`。
+## 开源组件与许可
 
-桌面客户端的 SDK 和可选依赖使用 Git 子模块。`external/feature-specs` 指向上游的私有测试规格，构建公开组件请按原文档选择所需的公开子模块。
-
+Linphone Desktop 提供SIP 呼叫控制与桌面客户端。桌面客户端的公开 SDK 按构建文档初始化。`external/feature-specs` 是单独授权的测试规格。 [Linphone Desktop 固定版本](https://github.com/BelledonneCommunications/linphone-desktop/tree/2dc654d2eff6a261d4081764537ba428e1e5c36f) · [构建文档](README.upstream.md) · [许可说明](LICENSE.txt)
