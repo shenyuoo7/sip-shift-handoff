@@ -1,0 +1,3 @@
+front-01	transfer_started	sip:102@example.invalid
+front-02	missed	sip:103@example.invalid
+front-01	transfer_connected	sip:102@example.invalid
