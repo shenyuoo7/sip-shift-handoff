@@ -19,8 +19,4 @@ python3 test.py
 
 - [查看核心源码 · handover.cpp](project-extensions/sip-shift-handoff/handover.cpp)
 - [桌面客户端入口](Linphone/main.cpp) · [终端核心](Linphone/core) · [通话与账户模型](Linphone/model) · [用户界面](Linphone/view)
-- [接口、输入格式与示例](project-extensions/sip-shift-handoff/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Linphone Desktop 提供SIP 呼叫控制与桌面客户端。桌面客户端的公开 SDK 按构建文档初始化。`external/feature-specs` 是单独授权的测试规格。 [Linphone Desktop 固定版本](https://github.com/BelledonneCommunications/linphone-desktop/tree/2dc654d2eff6a261d4081764537ba428e1e5c36f) · [构建文档](README.upstream.md) · [许可说明](LICENSE.txt)
+- [接口、输入格式与示例](project-extensions/sip-shift-handoff/IMPLEMENTATION.md) · [Linphone Desktop 工程文档](README.upstream.md)（客户端 SDK 使用 Git 子模块）
