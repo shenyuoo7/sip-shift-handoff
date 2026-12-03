@@ -1,10 +1,33 @@
 # 企业内线通话回放与值班交接系统
 
-下一班接手时，需要知道哪些来电还要回拨、哪些转接尚未完成。交接程序按记录编号重放通话日志，列出对端 SIP 地址和待办动作。追加回拨确认后，再次运行即可得到更新后的清单。
+下班前，前台要把两件事交给下一班：还有哪些来电需要回拨，哪些转接仍在等人接听。Linphone Desktop 提供桌面 SIP 通话和转接功能。交接程序单独读取按发生顺序记录的通话事件，生成一份带对端 SIP 地址的待办清单。这里的“回放”指重新读取事件日志。
 
-## 从通话日志恢复交接清单
+## 一次换班，最后剩下哪通电话？
 
-运行环境为 Linux、支持 C++17 的 g++ 和 Python 3。
+随附的 [shift.tsv](project-extensions/sip-shift-handoff/shift.tsv) 有三行，每行保存交接编号、事件和对端地址。
+
+| 顺序 | 交接编号 | 通话事件 | 对交接清单的影响 |
+| --- | --- | --- | --- |
+| 1 | `front-01` | 向分机 102 发起转接 | 新增一条待转接 |
+| 2 | `front-02` | 未接到分机 103 的来电 | 新增一条待回拨 |
+| 3 | `front-01` | 分机 102 已接通 | 第一条办结，清单只剩分机 103 |
+
+运行程序时，输出如下。值班人员可以按 `handover_id` 关联后续事件，按 `peer` 找到回拨对象。
+
+```text
+handover_id	status	peer
+front-02	callback_required	sip:103@example.invalid
+```
+
+## 如何从日志恢复待办
+
+C++17 程序用 `std::map` 按交接编号保存对端和最后一次状态。未接来电进入待回拨，转接失败也进入待回拨，收到对应的回拨接通确认后才结单。重复收到一条与该编号当前状态相同的通知，清单仍保留一项。重新启动程序时，从头读日志即可恢复同一份清单。
+
+同一编号中途换成另一个 SIP 地址，或在“转接已接通”后又收到“转接失败”，程序会指出出错行并以状态码 2 退出。日志最后一行缺少换行符也按未写完处理。整份文件通过检查后才输出清单，值班人员不会把半份结果当作交接完成。
+
+## 在 Linux 上重放样例
+
+在仓库根目录执行。需要支持 C++17 的 g++，回归测试使用 Python 3。
 
 ```sh
 cd project-extensions/sip-shift-handoff
@@ -13,10 +36,4 @@ g++ -std=c++17 -Wall -Wextra -Werror handover.cpp -o handover
 python3 test.py
 ```
 
-用 Python 启动独立进程重放合成日志，得到 1 条待转接和 2 条待回拨记录。追加一条回拨确认后重启，已回拨来电退出清单，其余两项继续保留。
-
-## 实现与文档
-
-- [查看核心源码 · handover.cpp](project-extensions/sip-shift-handoff/handover.cpp)
-- [桌面客户端入口](Linphone/main.cpp) · [终端核心](Linphone/core) · [通话与账户模型](Linphone/model) · [用户界面](Linphone/view)
-- [接口、输入格式与示例](project-extensions/sip-shift-handoff/IMPLEMENTATION.md) · [Linphone Desktop 工程文档](README.upstream.md)（客户端 SDK 使用 Git 子模块）
+`test.py` 另建一份含四个交接编号的日志，第一次运行得到 1 条待转接、2 条待回拨。测试追加一条回拨确认，再启动新进程，核对只有对应来电退出清单。以上示例直接读取 TSV；接入实际客户端时，事件记录端需为同一次转接或回拨沿用同一编号。
